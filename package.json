@@ -1,6 +1,6 @@
 {
   "name": "BeeBrowser",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "description": "Reader Mode + custom DevTools (glassmorphism)",
   "main": "main.js",
   "author": "Bee Comp.",
