@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bee Browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<!-- ===========================================================
+     TOPBAR
+=========================================================== -->
+<div class="topbar">
+
+  <div class="topbar-tint" id="topbar-tint"></div>
+
+  <div class="window-controls">
+    <button class="wc wc-close"    id="win-close"    title="Close"></button>
+    <button class="wc wc-maximize" id="win-maximize" title="Maximize"></button>
+    <button class="wc wc-minimize" id="win-minimize" title="Minimize"></button>
+  </div>
+
+  <div class="nav-group">
+    <button id="back"    title="Back" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button id="forward" title="Forward" aria-label="Forward">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button id="reload"  title="Reload" aria-label="Reload">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>
+    <button id="home"    title="Home" aria-label="Home">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h14v-9.5"/></svg>
+    </button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button id="new-tab" title="New tab">+</button>
+  </div>
+    <div class="drag-wrap" id="drag-wrap">
+    <div class="drag-handle" id="drag-handle" title="Drag to move window">
+      <span class="drag-dots"></span>
+      <span class="drag-dots"></span>
+      <span class="drag-dots"></span>
+    </div>
+
+    <!-- Dynamic Island: розширюється коли є media або TG notification.
+         Інакше повністю прихований і не заважає dot-handle. -->
+    <div class="island" id="island" hidden>
+      <!-- MEDIA mode — favicon сайту + EQ-анімація -->
+      <div class="island-media" id="island-media" hidden>
+        <span class="il-fav" id="il-fav" aria-hidden="true">
+          <img id="il-fav-img" alt="" draggable="false">
+        </span>
+        <div class="il-eq" id="il-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- TELEGRAM toast mode -->
+      <div class="island-tg" id="island-tg" hidden>
+        <div class="il-tg-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        </div>
+        <div class="il-meta">
+          <div class="il-title" id="il-tg-from">Telegram</div>
+          <div class="il-sub"   id="il-tg-text">New message</div>
+        </div>
+        <div class="il-tg-count" id="il-tg-count">1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB FOLDERS (auto-created when tab strip overflows toward drag handle) -->
+  <div class="folders" id="folders"></div>
+
+  <!-- Hamburger button: shown when window is too narrow to display tabs/folders
+       next to the drag-handle. Opens #tab-overflow-menu with all tabs + folders. -->
+  <button id="tab-overflow-btn" class="tab-overflow-btn hidden" title="All tabs &amp; folders" aria-label="All tabs and folders">
+    <span></span><span></span><span></span>
+  </button>
+
+  <input id="url" placeholder="Search or URL">
+  <button id="reader-btn" class="addr-btn hidden" title="Reader Mode (Ctrl+Shift+R)" aria-label="Reader Mode">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/>
+      <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>
+    </svg>
+  </button>
+  <div class="tg-wrap" id="tg-wrap">
+    <button id="tg-btn" class="tg-btn" title="Telegram" aria-label="Telegram">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+        <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+      </svg>
+      <span class="tg-badge" id="tg-badge"></span>
+    </button>
+  </div>
+  <div class="shield-wrap" id="shield-wrap">
+    <div id="shield-btn" class="shield-btn" role="img" aria-label="Ad protection status">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <div class="shield-tooltip" id="shield-tooltip">
+      <div class="shield-tooltip-title">
+        <span class="shield-tooltip-dot"></span>
+        Ви повністю захищені від реклами
+      </div>
+      <div class="shield-tooltip-sub" id="shield-tooltip-sub">Заблоковано 0 запитів</div>
+    </div>
+  </div>
+  <button id="split-btn" class="split-btn" title="Split view (multitask)" aria-label="Split view">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="8" height="16" rx="1.6"/>
+      <rect x="13" y="4" width="8" height="16" rx="1.6"/>
+    </svg>
+  </button>
+  <button id="menu-btn" class="menu-btn" title="Menu">
+    <span></span><span></span><span></span>
+    <span class="badge" id="dl-badge"></span>
+  </button>
+</div>
+
+
+<!-- WEBVIEW CONTAINER -->
+<div id="webview-container">
+  <div id="split-slot-a" class="split-slot"></div>
+  <div id="split-divider" class="split-divider" title="Drag to resize">
+    <span class="split-divider-grip"></span>
+  </div>
+  <div id="split-slot-b" class="split-slot"></div>
+</div>
+
+<!-- SPLIT PICKER POPOVER -->
+<div class="split-picker" id="split-picker" hidden>
+  <div class="split-picker-header">
+    <span class="split-picker-title">Split view</span>
+    <button class="split-picker-orient" id="split-orient-btn" type="button" title="Toggle orientation">
+      <svg class="orient-h" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="14" rx="1.4"/><rect x="13" y="5" width="8" height="14" rx="1.4"/></svg>
+      <svg class="orient-v" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="8" rx="1.4"/><rect x="5" y="13" width="14" height="8" rx="1.4"/></svg>
+    </button>
+  </div>
+  <div class="split-picker-row">
+    <label class="split-picker-label">Pane A</label>
+    <div class="split-picker-select-wrap">
+      <select class="split-picker-select" id="split-select-a"></select>
+    </div>
+  </div>
+  <div class="split-picker-row">
+    <label class="split-picker-label">Pane B</label>
+    <div class="split-picker-select-wrap">
+      <select class="split-picker-select" id="split-select-b"></select>
+    </div>
+  </div>
+  <div class="split-picker-actions">
+    <button class="split-picker-btn split-picker-btn-ghost" id="split-cancel" type="button">Cancel</button>
+    <button class="split-picker-btn split-picker-btn-primary" id="split-apply" type="button">Start split</button>
+  </div>
+</div>
+
+
+<!-- DROPDOWN MENU -->
+<div class="dropdown" id="dropdown-menu">
+  <div class="dropdown-item" data-action="downloads">
+    <span class="dd-icon">⤓</span><span>Downloads</span>
+    <span class="dd-count" id="dd-dl-count"></span>
+  </div>
+  <div class="dropdown-item" data-action="history">
+    <span class="dd-icon">↺</span><span>History</span>
+  </div>
+  <div class="dropdown-item" data-action="passwords">
+    <span class="dd-icon">⚿</span><span>Passwords</span>
+  </div>
+  <div class="dropdown-item" data-action="cookies">
+    <span class="dd-icon">◎</span><span>Cookies</span>
+  </div>
+  <div class="dropdown-item" data-action="settings">
+    <span class="dd-icon">⚙</span><span>Settings</span>
+  </div>
+</div>
+
+
+<!-- TAB CONTEXT MENU -->
+<div class="ctx-menu" id="tab-ctx-menu">
+  <div class="ctx-item" data-action="pin">Pin tab</div>
+  <div class="ctx-item" data-action="unpin">Unpin tab</div>
+  <div class="ctx-item" data-action="reload">Reload</div>
+  <div class="ctx-item" data-action="duplicate">Duplicate</div>
+  <div class="ctx-item ctx-danger" data-action="close">Close tab</div>
+</div>
+
+<!-- TABS BAR CONTEXT MENU (empty area of the tab strip) -->
+<div class="ctx-menu" id="tabs-bar-ctx-menu">
+  <div class="ctx-item" data-action="reopen" id="tabs-bar-reopen">Reopen closed tab</div>
+  <div class="ctx-item" data-action="new-folder" id="tabs-bar-new-folder">Create new folder</div>
+</div>
+
+<!-- FOLDERS BAR CONTEXT MENU (kept for compatibility, no items) -->
+<div class="ctx-menu" id="folders-bar-ctx-menu" style="display:none"></div>
+
+
+
+<!-- PANELS -->
+
+<!-- History -->
+<div class="panel" id="history-panel">
+  <div class="panel-header">
+    <button class="panel-close" data-close title="Close">×</button>
+    <span class="panel-title">History</span>
+    <input type="text" id="history-search" placeholder="Search…">
+    <button class="panel-clear" id="history-clear">Clear</button>
+  </div>
+  <div class="panel-list" id="history-list"></div>
+</div>
+
+<!-- Downloads -->
+
+<div class="panel" id="downloads-panel">
+  <div class="panel-header">
+    <button class="panel-close" data-close title="Close">×</button>
+    <span class="panel-title">Downloads</span>
+    <button class="panel-clear" id="downloads-open-folder" title="Open downloads folder">📁 Folder</button>
+    <button class="panel-clear" id="downloads-clear">Clear</button>
+  </div>
+  <div class="panel-list" id="downloads-list">
+    <div class="panel-empty">No downloads yet</div>
+  </div>
+</div>
+<!-- Passwords -->
+<div class="panel" id="passwords-panel">
+  <div class="panel-header">
+    <button class="panel-close" data-close title="Close">×</button>
+    <span class="panel-title">Saved passwords</span>
+    <button class="panel-clear" id="passwords-clear">Clear all</button>
+  </div>
+  <div class="panel-list" id="passwords-list">
+    <div class="panel-empty">No saved passwords yet</div>
+  </div>
+</div>
+
+<!-- Cookies -->
+<div class="panel" id="cookies-panel">
+  <div class="panel-header">
+    <button class="panel-close" data-close title="Close">×</button>
+    <span class="panel-title">Cookies</span>
+    <input type="text" id="cookies-search" placeholder="Search domain…">
+    <button class="panel-clear" id="cookies-clear">Clear all</button>
+  </div>
+  <div class="panel-list" id="cookies-list">
+    <div class="panel-empty">No cookies yet</div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="panel" id="settings-panel">
+  <div class="panel-header">
+    <span class="panel-title">Settings</span>
+  </div>
+  <div class="panel-list">
+
+    <!-- Lightweight donate card (settings). Replace href/URL in renderer.js -> DONATE_URL -->
+    <div class="settings-donate-card" id="set-donate-card" role="button" tabindex="0" title="Support the developer">
+      <div class="settings-donate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2h12l-1 4H7z"/>
+          <path d="M5 6h14l-1 13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/>
+          <path d="M10 11s1 1.5 2 1.5S14 11 14 11"/>
+        </svg>
+      </div>
+      <div class="settings-donate-text">
+        <div class="settings-donate-title">Enjoying Bee Browser?</div>
+        <div class="settings-donate-sub">Buy me a coffee — it keeps the bees happy</div>
+      </div>
+      <span class="settings-donate-chev" aria-hidden="true">›</span>
+    </div>
+
+    <div class="settings-row">
+      <label>Theme</label>
+      <select id="set-theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="auto">Auto (by time)</option>
+      </select>
+    </div>
+
+    <div class="settings-row" id="schedule-row" style="display:none">
+      <label>Light from / Dark from</label>
+      <div class="settings-time-group">
+        <input type="time" id="set-light-from" value="07:00">
+        <span style="opacity:.5">→</span>
+        <input type="time" id="set-dark-from" value="20:00">
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label>Zoom <span class="zoom-value" id="zoom-value">100%</span></label>
+      <input type="range" min="50" max="200" step="10" value="100"
+             id="set-zoom" class="settings-slider">
+    </div>
+
+    <div class="settings-row">
+      <label>Default homepage</label>
+      <input type="text" id="set-homepage" placeholder="https://google.com">
+    </div>
+
+    <div class="settings-row">
+      <label>Downloads folder</label>
+      <div class="settings-time-group">
+        <input type="text" id="set-dl-path" readonly style="flex:1">
+        <button class="panel-clear" id="set-open-dl">Open</button>
+      </div>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Save history</label>
+      <input type="checkbox" id="set-savehist" checked>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Show Reader Mode button</label>
+      <input type="checkbox" id="set-reader-enabled" checked>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Block ads & trackers</label>
+      <input type="checkbox" id="set-adblock-enabled" checked>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Show Telegram button</label>
+      <input type="checkbox" id="set-telegram-enabled" checked>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Send anonymous usage stats</label>
+      <input type="checkbox" id="set-telemetry-enabled">
+    </div>
+    <div class="settings-row settings-info" style="margin-top:-6px;font-size:11px;opacity:.75;line-height:1.45">
+      Privacy-safe: only anonymous counters (crashes, startup time, popular
+      features) — no URLs, no IP, no personal data. Helps us improve the browser.
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>UI sound effects</label>
+      <input type="checkbox" id="set-sounds-enabled" checked>
+    </div>
+
+    <div class="settings-row settings-toggle">
+      <label>Typing sound</label>
+      <input type="checkbox" id="set-typing-sound" checked>
+    </div>
+
+    <div class="settings-row">
+      <button class="panel-clear" id="set-clear-all">Clear all data</button>
+    </div>
+
+    <div class="settings-row settings-info">Bee Browser · v1.0.19</div>
+  </div>
+</div>
+
+
+<div class="overlay" id="overlay"></div>
+
+<!-- ===========================================================
+     TELEGRAM FLOATING FRAME (glassmorphism wrapper around BrowserView)
+=========================================================== -->
+<div class="tg-frame" id="tg-frame" hidden>
+  <div class="tg-frame-titlebar" id="tg-frame-titlebar">
+    <!-- macOS-style traffic lights on the LEFT -->
+    <div class="tg-frame-traffic">
+      <button class="tg-traffic tg-traffic-close" id="tg-frame-close" title="Close" aria-label="Close">
+        <svg viewBox="0 0 10 10" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>
+      </button>
+      <button class="tg-traffic tg-traffic-reload" id="tg-frame-reload" title="Reload" aria-label="Reload">
+        <svg viewBox="0 0 10 10" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 1.5 9 4 6.5 4"/><path d="M8.4 5.6A3.4 3.4 0 1 1 7.6 2.2L9 4"/></svg>
+      </button>
+    </div>
+
+    <!-- Drag area + centered title -->
+    <div class="tg-frame-drag" id="tg-frame-drag">
+      <span class="tg-frame-title">Telegram</span>
+    </div>
+
+    <!-- Pin stays discreetly on the right -->
+    <div class="tg-frame-controls">
+      <button class="tg-frame-btn tg-frame-pin" id="tg-frame-pin" title="Pin (keep open)" aria-label="Pin window">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 17v5"/><path d="M9 3h6l-1 6 4 4H6l4-4z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <!-- BrowserView is composited by Electron over this hole; we just reserve the space -->
+  <div class="tg-frame-body" id="tg-frame-body"></div>
+</div>
+<!-- Invisible click-catcher: only present when frame open & not pinned -->
+<div class="tg-outside" id="tg-outside" hidden></div>
+
+<!-- ===========================================================
+     READER MODE — fullscreen glassmorphism reader
+=========================================================== -->
+<div class="reader" id="reader">
+  <div class="reader-toolbar">
+    <button class="reader-btn-close" id="reader-close" title="Close (Esc)">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <span class="reader-meta" id="reader-meta">Reader</span>
+    <div class="reader-spacer"></div>
+    <div class="reader-controls">
+      <button class="reader-ctrl" data-rsize="-" title="Smaller text">A−</button>
+      <button class="reader-ctrl" data-rsize="+" title="Larger text">A+</button>
+      <span class="reader-divider"></span>
+      <button class="reader-ctrl reader-theme" data-rtheme="sepia" title="Sepia">●</button>
+      <button class="reader-ctrl reader-theme" data-rtheme="light" title="Light">○</button>
+      <button class="reader-ctrl reader-theme" data-rtheme="dark"  title="Dark">◐</button>
+    </div>
+  </div>
+  <div class="reader-scroll" id="reader-scroll">
+    <article class="reader-article" id="reader-article">
+      <h1 class="reader-title" id="reader-title"></h1>
+      <div class="reader-byline" id="reader-byline"></div>
+      <div class="reader-content" id="reader-content"></div>
+    </article>
+  </div>
+</div>
+
+<!-- ===========================================================
+     DEVTOOLS — bottom glassmorphism console
+=========================================================== -->
+<div class="devtools" id="devtools">
+  <div class="dt-resizer" id="dt-resizer"></div>
+  <div class="dt-header">
+    <div class="dt-tabs">
+      <button class="dt-tab active" data-dttab="console">Console</button>
+      <button class="dt-tab" data-dttab="network">Network</button>
+      <button class="dt-tab" data-dttab="elements">Elements</button>
+    </div>
+    <div class="dt-spacer"></div>
+    <button class="dt-icon-btn" id="dt-clear" title="Clear">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+    </button>
+    <button class="dt-icon-btn" id="dt-close" title="Close (F12)">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="dt-body">
+    <div class="dt-pane dt-pane-console active" data-dtpane="console">
+      <div class="dt-log" id="dt-log"></div>
+      <div class="dt-prompt">
+        <span class="dt-prompt-arrow">›</span>
+        <input type="text" id="dt-input" placeholder="Enter expression — Shift+Enter for newline" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+    <div class="dt-pane dt-pane-network" data-dtpane="network">
+      <div class="dt-net-head">
+        <span class="dt-net-col">Method</span>
+        <span class="dt-net-col dt-net-url">URL</span>
+        <span class="dt-net-col">Status</span>
+        <span class="dt-net-col">Type</span>
+        <span class="dt-net-col">Size</span>
+      </div>
+      <div class="dt-net-list" id="dt-net-list"></div>
+    </div>
+    <div class="dt-pane dt-pane-elements" data-dtpane="elements">
+      <pre class="dt-elements" id="dt-elements"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- FOLDER POPOVER -->
+<div class="folder-pop" id="folder-pop">
+  <div class="folder-pop-header">
+    <span class="folder-pop-title" id="folder-pop-title">Folder</span>
+  </div>
+  <div class="folder-pop-actions">
+    <button class="folder-pop-action" id="folder-pop-rename" type="button" title="Rename folder">
+      <span class="folder-pop-action-icon">✎</span><span>Rename</span>
+    </button>
+    <button class="folder-pop-action" id="folder-pop-unfold" type="button" title="Unfold all to tab bar">
+      <span class="folder-pop-action-icon">⇱</span><span>Unfold to tab bar</span>
+    </button>
+    <button class="folder-pop-action folder-pop-action-danger" id="folder-pop-close" type="button" title="Delete folder and close all tabs">
+      <span class="folder-pop-action-icon">×</span><span>Delete folder</span>
+    </button>
+  </div>
+  <div class="folder-pop-markers" id="folder-pop-markers" title="Folder marker color"></div>
+  <div class="folder-pop-list" id="folder-pop-list"></div>
+</div>
+
+<!-- LIMIT WARNING MODAL -->
+<div class="modal" id="limit-modal">
+  <div class="modal-card">
+    <div class="modal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v4"/><path d="M12 17h.01"/>
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+    </div>
+    <div class="modal-title">No more space</div>
+    <div class="modal-text">
+      The tab bar is full. Please close a few tabs or delete a folder<br>
+      to free up space — too many open tabs can slow the system down.
+    </div>
+    <button class="modal-ok" id="limit-modal-ok">Got it</button>
+  </div>
+</div>
+
+<!-- ===========================================================
+     FIRST-RUN WELCOME (glassmorphism)
+=========================================================== -->
+<div class="welcome-overlay" id="welcome-overlay">
+  <div class="welcome-card" id="welcome-card">
+    <h2 class="welcome-title">Welcome to Bee Browser</h2>
+    <p class="welcome-sub">A few quick settings before we begin</p>
+
+    <div class="welcome-section">
+      <label class="welcome-label">Master password for Passwords vault</label>
+      <input type="password" class="welcome-input" id="welcome-pwd1"
+             placeholder="Create a password" autocomplete="new-password">
+      <input type="password" class="welcome-input" id="welcome-pwd2"
+             placeholder="Repeat password" autocomplete="new-password">
+      <div class="welcome-hint">Required to open the Passwords panel and Ctrl+P shortcut.</div>
+      <div class="welcome-error" id="welcome-pwd-err"></div>
+    </div>
+
+    <div class="welcome-section">
+      <div class="welcome-toggle" id="welcome-reader-row">
+        <div>
+          <div class="welcome-toggle-label">Reader Mode button</div>
+          <div class="welcome-toggle-sub">Show the reader icon in the address bar</div>
+        </div>
+        <div class="welcome-switch on" id="welcome-reader-switch"></div>
+      </div>
+    </div>
+
+    <div class="welcome-section">
+      <div class="welcome-toggle" id="welcome-telemetry-row">
+        <div>
+          <div class="welcome-toggle-label">Help improve Bee Browser</div>
+          <div class="welcome-toggle-sub">
+            Send anonymous usage stats (crashes, startup time, popular features).
+            No URLs, no personal data, no tracking — just numbers that help us
+            make the browser better. You can change this any time in Settings.
+          </div>
+        </div>
+        <div class="welcome-switch on" id="welcome-telemetry-switch"></div>
+      </div>
+    </div>
+
+    <div class="welcome-section">
+      <label class="welcome-label">Theme</label>
+      <div class="welcome-themes" id="welcome-themes">
+        <div class="welcome-theme selected" data-theme="dark">Dark</div>
+        <div class="welcome-theme" data-theme="light">Light</div>
+        <div class="welcome-theme" data-theme="auto">Auto</div>
+      </div>
+    </div>
+
+    <div class="welcome-actions">
+      <button class="welcome-btn welcome-btn-primary" id="welcome-finish">Get started</button>
+    </div>
+
+    <!-- Minimalistic donate button on welcome screen. URL configured in renderer.js -->
+    <div class="welcome-donate" id="welcome-donate" role="button" tabindex="0" title="Support the developer">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 2h12l-1 4H7z"/>
+        <path d="M5 6h14l-1 13a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/>
+      </svg>
+      <span>Buy me a coffee</span>
+    </div>
+  </div>
+</div>
+
+<!-- Passwords vault unlock prompt -->
+<div class="welcome-overlay unlock" id="unlock-overlay">
+  <div class="welcome-card">
+    <h2 class="welcome-title">Unlock Passwords</h2>
+    <p class="welcome-sub">Enter master password to view saved passwords</p>
+    <div class="welcome-section">
+      <input type="password" class="welcome-input" id="unlock-pwd"
+             placeholder="Master password" autocomplete="current-password">
+      <div class="welcome-error" id="unlock-err"></div>
+    </div>
+    <div class="welcome-actions">
+      <button class="welcome-btn" id="unlock-cancel">Cancel</button>
+      <button class="welcome-btn welcome-btn-primary" id="unlock-ok">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Telemetry disable confirmation -->
+<div class="welcome-overlay" id="telemetry-confirm-overlay">
+  <div class="welcome-card" style="max-width:420px">
+    <h2 class="welcome-title">Disable usage stats?</h2>
+    <p class="welcome-sub">
+      Anonymous stats help us spot crashes and improve popular features.
+      No personal data is ever sent. Are you sure you want to turn it off?
+    </p>
+    <div class="welcome-actions">
+      <button class="welcome-btn" id="telemetry-confirm-cancel">Keep enabled</button>
+      <button class="welcome-btn welcome-btn-primary" id="telemetry-confirm-ok">Yes, disable</button>
+    </div>
+  </div>
+</div>
+
+<!-- Update available notification -->
+<div id="update-toast" class="update-toast" hidden>
+  <div class="update-toast-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>
+    </svg>
+  </div>
+  <div class="update-toast-text">
+    <div class="update-toast-title">New version available</div>
+    <div class="update-toast-sub" id="update-toast-sub">Bee Browser update is ready</div>
+    <div class="update-toast-progress" id="update-toast-progress" hidden>
+      <div class="update-toast-progress-bar" id="update-toast-bar"></div>
+    </div>
+  </div>
+  <div class="update-toast-actions">
+    <button class="update-toast-btn" id="update-toast-later">Later</button>
+    <button class="update-toast-btn update-toast-btn-primary" id="update-toast-install">Install</button>
+  </div>
+</div>
+
+<!-- Tab open / close sound effects (data-URI WAV: short minimal beeps) -->
+<audio id="snd-tab-open"  preload="auto"></audio>
+<audio id="snd-tab-close" preload="auto"></audio>
+
+<script src="renderer.js"></script>
+
+</body>
+</html>
