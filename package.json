@@ -1,0 +1,82 @@
+{
+  "name": "BeeBrowser",
+  "version": "1.0.20",
+  "description": "Reader Mode + custom DevTools (glassmorphism)",
+  "main": "main.js",
+  "author": "Bee Comp.",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^41.3.0",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.bee.BeeBrowser",
+    "productName": "BeeBrowser",
+    "directories": {
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*",
+      "!dist{,/**}",
+      "!release{,/**}",
+      "!node_modules/.cache{,/**}",
+      "!*.zip"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "build/icon.icns"
+    },
+    "linux": {
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BeeBrowser"
+    },
+    "asar": false,
+    "extraResources": [
+      {
+        "from": "pip-preload.js",
+        "to": "pip-preload.js"
+      },
+      {
+        "from": "preload.js",
+        "to": "preload.js"
+      },
+      {
+        "from": "webview-preload.js",
+        "to": "webview-preload.js"
+      },
+      {
+        "from": "devtools-preload.js",
+        "to": "devtools-preload.js"
+      },
+      {
+        "from": "reader-preload.js",
+        "to": "reader-preload.js"
+      },
+      {
+        "from": "bee.png",
+        "to": "bee.png"
+      }
+    ]
+  }
+}
